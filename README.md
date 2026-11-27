@@ -9,26 +9,28 @@
 3. **填写连接配置。** 在 Clash Verge 打开「设置 → Clash 设置 → 外部控制」，启用外部控制器并保存。把同一目录里的 `ClashBadge.example.ini` 复制为 `ClashBadge.ini`，将监听地址（如 `127.0.0.1:9097`）填入 `ControllerAddress`，将 API 访问密钥填入 `ControllerSecret`。
 4. **加载徽章。** 打开 Rainmeter 管理器，点「刷新全部」，展开 `clashbadge-rainmeter-main\ClashMode`，加载 `ClashMode20.ini` 或 `ClashMode28.ini`。**单击右侧色块切换全局和直连，按住左侧拖动。** 无需绑定热键或重新编译。
 
-<details>
-<summary>查看下载和配置截图</summary>
-
-**Rainmeter 官网的 Downloads 区域**
-
-![Rainmeter 官网稳定版 Download 按钮](docs/rainmeter-download.png)
-
-**Clash Verge 设置中的「外部控制」入口**
-
-![Clash 设置中的外部控制入口，已用红框标出](docs/clash-verge-settings.png)
-
-**外部控制器开关、监听地址和 API 访问密钥**
-
-![Clash Verge 外部控制器对话框，API 密钥已遮盖](docs/clash-verge-controller.png)
-
-**把 `ClashBadge.ini` 放在项目根目录**
-
-![ClashBadge.ini 位于 Rainmeter Skins 下的项目文件夹中，与 ClashMode 同层](docs/clashbadge-config-location.png)
-
-</details>
+<table>
+  <tr>
+    <td valign="top" width="50%">
+      <strong>在 Rainmeter 官网点 Download</strong><br>
+      <a href="docs/rainmeter-download.png"><img src="docs/rainmeter-download.png" alt="Rainmeter 官网和稳定版下载区域" width="420"></a>
+    </td>
+    <td valign="top" width="50%">
+      <strong>在项目根目录放置 ClashBadge.ini</strong><br>
+      <a href="docs/clashbadge-config-location.png"><img src="docs/clashbadge-config-location.png" alt="配置文件和 ClashMode 文件夹位于同一层" width="420"></a>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%">
+      <strong>在 Clash Verge 设置中打开「外部控制」</strong><br>
+      <a href="docs/clash-verge-settings.png"><img src="docs/clash-verge-settings.png" alt="Clash Verge 设置页，红框标出外部控制入口" width="420"></a>
+    </td>
+    <td valign="top" width="50%">
+      <strong>启用控制器，复制监听地址和 API 密钥</strong><br>
+      <a href="docs/clash-verge-controller.png"><img src="docs/clash-verge-controller.png" alt="Clash Verge 外部控制器对话框，API 密钥已遮盖" width="420"></a>
+    </td>
+  </tr>
+</table>
 
 ## 自定义模式
 
@@ -44,12 +46,7 @@ CycleDirect=yes
 
 徽章通过 Mihomo 外部控制器切换内核运行模式。Clash Verge 的主界面和托盘可能有刷新延迟，重启后以 Clash Verge 保存的模式为准。
 
-<details>
-<summary>查看桌面效果</summary>
-
-![ClashBadge 桌面效果](docs/desktop-preview.png)
-
-</details>
+[查看 ClashBadge 桌面效果](docs/desktop-preview.png)
 
 ## 常见问题
 
