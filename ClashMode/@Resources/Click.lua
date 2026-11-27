@@ -1,6 +1,7 @@
--- Rainmeter polls HTTP; accepted clicks invoke Clash Verge mode actions.
+-- Rainmeter polls Mihomo; accepted clicks request a mode change through the controller.
 local pressX, pressY, pressedAt
 local phase, startedAt = 'idle', 0
+local enabledModes = {}
 
 local function trace(event)
     local path = SKIN:GetVariable('BadgeTestLog', '')
@@ -34,7 +35,29 @@ local function startPatch(mode)
     trace('patch-' .. mode)
 end
 
+local function nextEnabledMode(current)
+    for index, mode in ipairs(enabledModes) do
+        if mode == current then
+            return enabledModes[index % #enabledModes + 1]
+        end
+    end
+    return enabledModes[1]
+end
+
 function Initialize()
+    -- Start at Direct when entering the cycle from a disabled mode.
+    local settings = {
+        { 'direct', 'CycleDirect', 'yes' },
+        { 'rule', 'CycleRule', 'no' },
+        { 'global', 'CycleGlobal', 'yes' },
+    }
+    for _, setting in ipairs(settings) do
+        local mode, variable, default = setting[1], setting[2], setting[3]
+        local value = SKIN:GetVariable(variable, default):match('^%s*(.-)%s*$'):lower()
+        if value ~= 'yes' and value ~= 'no' then value = default end
+        if value == 'yes' then enabledModes[#enabledModes + 1] = mode end
+    end
+
     SKIN:Bang('!SetOption', 'MeasureClash', 'FinishAction', '[!CommandMeasure MeasureClick "ModeRead()"]')
     SKIN:Bang('!SetOption', 'MeasureClash', 'OnConnectErrorAction', '[!CommandMeasure MeasureClick "ReadFailed()"]')
     SKIN:Bang('!SetOption', 'MeasureClash', 'OnRegExpErrorAction', '[!CommandMeasure MeasureClick "ReadFailed()"]')
@@ -54,7 +77,7 @@ function Release(x, y)
     local px, py, at = pressX, pressY, pressedAt
     Cancel()
     x, y = tonumber(x), tonumber(y)
-    if phase ~= 'idle' or not px or not py or not x or not y then return end
+    if phase ~= 'idle' or #enabledModes == 0 or not px or not py or not x or not y then return end
     -- Allow normal hand jitter, reject a drag or a long press.
     if math.abs(x - px) > 4 or math.abs(y - py) > 4 or os.time() - at > 1 then
         trace('gesture-cancelled')
@@ -69,10 +92,13 @@ function ModeRead()
     SKIN:Bang('!SetOption', 'MeasureText', 'String', '[MeasureClash]')
     paint()
     if phase == 'reading' then
-        local alternate = SKIN:GetVariable('AlternateMode', 'direct'):lower()
-        if alternate ~= 'direct' and alternate ~= 'rule' and alternate ~= 'global' then alternate = 'direct' end
         local current = SKIN:GetMeasure('MeasureClash'):GetStringValue():lower()
-        startPatch(current == alternate and 'global' or alternate)
+        local nextMode = nextEnabledMode(current)
+        if nextMode ~= current then
+            startPatch(nextMode)
+        else
+            phase = 'idle'
+        end
     elseif phase == 'verifying' then
         phase = 'idle'
     end
@@ -81,9 +107,11 @@ end
 
 function PatchFinished()
     if phase ~= 'patching' then return end
-    local status = SKIN:GetMeasure('MeasureToggle'):GetStringValue():match('(OK|%w+)')
+    local output = SKIN:GetMeasure('MeasureToggle'):GetStringValue()
+    local status = output:match('^OK|(%a+)')
     if not status then
-        SKIN:Bang('!Log', 'Clash badge: mode request failed; checking actual mode.', 'Warning')
+        local message = output:match('^ERROR|([^\r\n]+)') or 'mode request failed; checking actual mode.'
+        SKIN:Bang('!Log', 'Clash badge: ' .. message, 'Warning')
     end
     phase, startedAt = 'verifying', os.time()
     readNow()
@@ -94,7 +122,7 @@ function ReadFailed()
     SKIN:Bang('!SetOption', 'MeasureText', 'String', 'Offline')
     paint()
     if phase == 'reading' then
-        startPatch(SKIN:GetVariable('AlternateMode', 'direct') == 'rule' and 'rule' or 'direct')
+        startPatch(enabledModes[1])
     elseif phase == 'verifying' then
         phase = 'idle'
     end
