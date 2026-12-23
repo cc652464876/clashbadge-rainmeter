@@ -1,29 +1,31 @@
 ﻿Clash 模式桌面徽章 — 分发使用说明
-整理日期：2026-10-01
+更新于 2026-12-23
 
 一、功能和文件
 
 这是 Windows Rainmeter 皮肤，用于显示 Clash Verge Rev 的实际代理模式。
-可点击版本通过 Mihomo 外部控制器切换并确认内核模式，无需绑定热键。
+可点击版本使用 Clash Verge 全局热键切换模式，并通过 Mihomo 外部控制器读取实际结果。
 
 ClashBadge.example.ini：配置模板，复制为 ClashBadge.ini 后填写。
 ClashMode\ClashMode.ini：原始 20 像素版，仅显示模式。
-ClashMode\ClashMode20.ini：20 像素版，支持右侧点击切换。
-ClashMode\ClashMode28.ini：28 像素版，支持右侧点击切换。
+ClashMode\ClashMode20.ini、ClashMode28.ini、ClashMode30.ini 分别为 20、28、30 像素可点击版。
 ClashMode\Badge.inc：共用外观、模式读取和颜色设置。
-ClashMode\@Resources\Click.lua：点击、手势取消、连续点击保护和状态确认。
+ClashMode\Controls.inc：头像与模式色块的点击区域。
+ClashMode\@Resources\Click.lua：保存循环方式，处理点击和切换确认。
 ClashMode\@Resources\ClashBadgeControl.exe：已编译的模式控制程序，安装后直接使用。
 ClashMode\@Resources\ClashBadgeControl.cs：控制程序的 C# 源码。
-ClashMode\@Resources\mark.png：猫图标。
 重新编译.cmd：修改 C# 源码后使用；日常安装和使用无需运行。
 
 二、使用前准备
 
 1. 安装 Rainmeter 和 Clash Verge Rev，并启动 Clash Verge Rev。
-   本次验证环境：Rainmeter 4.5.28.3936（64 位），Clash Verge Rev 2.5.10。
+   验证环境为 Rainmeter 4.5.28.3936（64 位）和 Clash Verge Rev 2.6.0-rc。
 2. 在 Clash Verge 的设置中启用外部控制器，查看它的监听地址和 API 密钥。
-3. 确保订阅、节点及系统代理或 TUN 已按平时使用方式配置好。
-   此徽章只显示和切换代理模式，不负责启动 Clash、导入订阅或打开系统代理/TUN。
+3. 在 Clash Verge 的设置中打开“热键设置”，开启“启用全局热键”。按下以下组合键为三个模式各设一个热键，然后点击“保存”。
+   规则模式　Ctrl + Alt + Shift + 1
+   全局模式　Ctrl + Alt + Shift + 2
+   直连模式　Ctrl + Alt + Shift + 3
+4. 确保订阅、节点及系统代理或 TUN 已按平时使用方式配置好。
 
 三、安装
 
@@ -31,39 +33,30 @@ ClashMode\@Resources\mark.png：猫图标。
    通常为“文档\Rainmeter\Skins”；使用 OneDrive 或自定义位置时，以实际皮肤目录为准。
 2. 将整个项目文件夹复制到该 Skins 目录中，保持 ClashMode 和配置文件在同一层。
    如果此前装过同名皮肤，先备份旧文件夹，升级时保留自己的 ClashBadge.ini。
-3. 在项目根目录复制 ClashBadge.example.ini 为 ClashBadge.ini，填写外部控制器地址和密钥并保存。
+3. 首次安装时，在项目根目录复制 ClashBadge.example.ini 为 ClashBadge.ini，填写外部控制器地址和密钥并保存。
    ControllerAddress 填外部控制器的主机和端口，例如 127.0.0.1:9097。
    ControllerSecret 直接填外部控制器的 API 密钥。
 4. 在 Rainmeter 管理器点击“刷新全部”，展开项目文件夹下的 ClashMode。
-5. 加载 ClashMode20.ini 或 ClashMode28.ini，按需要选择尺寸。
+5. 加载 ClashMode20.ini、ClashMode28.ini 或 ClashMode30.ini，按需要选择尺寸。
    加载 ClashMode.ini 则使用原始的仅显示版本。
 6. 在皮肤右键菜单“设置”中勾选“允许拖动”，取消勾选“点击穿透”。
    如 Rainmeter 全局禁用了拖动，也需解除全局禁用。
 
 四、日常操作
 
-20 和 28 像素可点击版本：
-左侧深灰色区域（猫图标和 Clash 文字）：按住鼠标左键拖动位置，无需 Ctrl。
-右侧模式色块：短按鼠标左键，按 Rule（规则）→ Global（全局）→ Direct（直连）的顺序循环，跳过设为 no 的模式。
-在 ClashBadge.ini 中设置以下三项，保存后刷新 Rainmeter 皮肤：
-   CycleRule=no
-   CycleGlobal=yes
-   CycleDirect=yes
-默认在全局、直连之间切换。三项均为 yes 时循环三种模式，只启用一项时点击切到该模式。
-三项均为 no 时，徽章只显示当前模式。
-右侧长按、移动超过手势容差或移出色块会取消点击，不触发模式切换。
-一次切换尚未处理完成时，后续连续点击会被忽略，等待状态更新后再点即可。
+点击左侧猫头像选循环方式，点击右侧模式色块执行切换。按住“Clash”文字可拖动徽章。
 
-模式颜色：Global 为绿色，Direct 为灰色，Rule 为蓝色，Offline 为灰色。
-徽章定期读取实际模式；在 Clash 界面切换模式后，徽章也会随之更新。
-徽章切换的是内核当前运行模式。Clash Verge 的主界面和托盘可能有刷新延迟，重启后由 Clash Verge 的保存配置决定模式。
-原始 ClashMode.ini 只有显示功能，没有点击切换功能。
+白色猫头像默认在全局和直连之间切换。
+粉紫渐变猫头像按“规则 → 全局 → 直连 → 规则”循环。
+切换头像后，徽章会把选择保存到 ClashBadge.ini 的 CycleRule。no 对应白色猫头像，yes 对应渐变猫头像。
+
+徽章在触发热键后会读取实际模式，等待色块更新后再点即可。Global 为绿色，Direct 和 Offline 为灰色，Rule 为蓝色。在 Clash Verge 界面手动切换模式后，徽章也会随之更新。
 
 五、常见问题
 
 显示 Offline：检查 Clash 是否运行、外部控制器是否启用，以及 ClashBadge.ini 的地址和密钥是否与 Clash Verge 一致。
-点击后模式不变：确认加载的是 20/28 可点击版，点击的是右侧色块；在 Rainmeter 日志中查看 Clash badge 的 API 错误。
-无法拖动：从左侧深灰色区域开始拖动，检查“允许拖动”和全局拖动设置。
+点击后模式不变。确认加载的是 20、28 或 30 像素可点击版，点击的是右侧色块。检查全局热键已开启且三组组合键与上文一致。手动按一次热键确认 Clash 有响应，然后查看 Rainmeter 日志中的 Clash badge 信息。
+无法拖动。按住“Clash”文字拖动，检查皮肤及 Rainmeter 的“允许拖动”设置。
 鼠标没有响应：取消“点击穿透”。
 模式已变但网页仍使用旧连接：重新建立连接后验证。
 仍有问题：在 Rainmeter 管理器“查看日志”中查看相关错误。

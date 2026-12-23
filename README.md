@@ -7,7 +7,8 @@
 1. **下载。** 安装 Rainmeter，再下载并解压 ClashBadge。[Rainmeter 官方下载](https://www.rainmeter.net/#downloads) · [下载 ClashBadge ZIP](https://github.com/cc652464876/clashbadge-rainmeter/archive/refs/heads/main.zip)
 2. **放入皮肤目录。** 把解压后的整个 `clashbadge-rainmeter-main` 文件夹放进 `文档\Rainmeter\Skins`，保持 `ClashMode` 和 `ClashBadge.example.ini` 在同一层。
 3. **填写连接配置。** 在 Clash Verge 打开「设置 → Clash 设置 → 外部控制」，启用外部控制器并保存。把弹窗中的监听地址和 API 访问密钥复制到 `ClashBadge.ini`。[查看完整配置步骤](#配置-clashbadgeini)
-4. **加载徽章。** 打开 Rainmeter 管理器，点「刷新全部」，展开 `clashbadge-rainmeter-main\ClashMode`，加载 `ClashMode20.ini` 或 `ClashMode28.ini`。**单击右侧色块切换全局和直连，按住左侧拖动。** 无需绑定热键或重新编译。
+4. **设置热键。** 在 Clash Verge 中启用全局热键，分别给规则、全局和直连分配 `Ctrl + Alt + Shift + 1 / 2 / 3`。[查看热键配置](#配置-clash-全局热键)
+5. **加载徽章。** 打开 Rainmeter 管理器，点「刷新全部」，展开 `clashbadge-rainmeter-main\ClashMode`，按尺寸加载 `ClashMode20.ini`、`ClashMode28.ini` 或 `ClashMode30.ini`。[查看徽章操作](#操作徽章)
 
 <table>
   <tr>
@@ -47,27 +48,40 @@
 ControllerAddress=127.0.0.1:9097
 ControllerSecret=set-your-secret
 CycleRule=no
-CycleGlobal=yes
-CycleDirect=yes
 ```
 
-`CycleRule`、`CycleGlobal`、`CycleDirect` 分别控制规则、全局、直连是否参与点击切换。设为 `yes` 加入循环，设为 `no` 跳过。上面的默认配置在全局和直连之间切换。
+`CycleRule=no` 是白色猫头像，`CycleRule=yes` 是粉紫渐变猫头像。点击头像时，徽章会把选择保存到 `ClashBadge.ini`。
 
-三项均为 `yes` 时，点击按 **规则 → 全局 → 直连 → 规则** 循环。只启用一项时，点击会切到该模式。三项均为 `no` 时，徽章只显示当前模式。
+## 配置 Clash 全局热键
 
-徽章通过 Mihomo 外部控制器切换内核运行模式。Clash Verge 的主界面和托盘可能有刷新延迟，重启后以 Clash Verge 保存的模式为准。
+在 Clash Verge 的「设置」中打开「热键设置」，开启「启用全局热键」。在对应的输入框中按下组合键，然后点「保存」。
 
-[查看 ClashBadge 桌面效果](docs/desktop-preview.png)
+| Clash 模式 | 全局热键 |
+| --- | --- |
+| 规则 | `Ctrl + Alt + Shift + 1` |
+| 全局 | `Ctrl + Alt + Shift + 2` |
+| 直连 | `Ctrl + Alt + Shift + 3` |
+
+## 操作徽章
+
+**点击左侧猫头像**选择循环方式，**点击右侧色块**按所选顺序切换代理模式。拖动位置时按住 `Clash` 文字。
+
+| 同一猫头像的两种配色 | 右侧色块的切换顺序 |
+| --- | --- |
+| ![白色猫头像](docs/badge-white.png) | 全局 ↔ 直连 |
+| ![粉紫渐变猫头像](docs/badge-gradient.png) | 规则 → 全局 → 直连 → 规则 |
+
+徽章读取当前模式，触发下一档的 Clash 全局热键，并读取实际结果。色块显示的是代理模式，Global 为绿色，Direct 为灰色，Rule 为蓝色。在 Clash 主界面修改模式后，徽章也会同步显示。
 
 ## 常见问题
 
 - **显示 Offline。** 确认 Clash Verge 正在运行且外部控制器已启用。核对 `ClashBadge.ini` 中的监听地址和密钥。监听地址应取自「外部控制」对话框，填写主机和端口即可。
-- **点击无反应。** 确认加载的是 `ClashMode20.ini` 或 `ClashMode28.ini`，右键皮肤并取消「点击穿透」，检查至少一个 `Cycle` 选项为 `yes`。`ClashMode.ini` 是仅显示版。
+- **点击无反应。** 确认加载的是 `ClashMode20.ini`、`ClashMode28.ini` 或 `ClashMode30.ini`，右键皮肤并取消「点击穿透」。手动按下对应热键确认 Clash 有响应，也可在 Rainmeter 日志里查看 `Clash badge` 信息。`ClashMode.ini` 是仅显示版。
 - **找不到皮肤。** 将整个项目文件夹放进实际使用的 Rainmeter `Skins` 目录，然后在管理器里点「刷新全部」。
-- **无法拖动。** 在皮肤右键菜单的「设置」中启用「允许拖动」，从徽章左侧开始拖动。
+- **无法拖动。** 在皮肤右键菜单的「设置」中启用「允许拖动」，从 `Clash` 文字开始拖动。
 
 ## 使用说明与源码
 
-验证环境为 Windows、Rainmeter 4.5.28.3936（64 位）和 Clash Verge Rev 2.5.10。[详细使用说明](使用说明.txt) · [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)
+验证环境为 Windows、Rainmeter 4.5.28.3936（64 位）和 Clash Verge Rev 2.6.0-rc。[详细使用说明](使用说明.txt) · [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)
 
 仓库附带 `ClashBadgeControl.exe` 和 C# 源码。修改 C# 后可运行 `重新编译.cmd`。升级时保留你自己的 `ClashBadge.ini`，该文件已被 Git 忽略。
